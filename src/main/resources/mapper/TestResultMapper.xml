@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.planai.mapper.TestResultMapper">
+    <resultMap id="TestResultMap" type="com.planai.entity.TestResult">
+        <id property="id" column="id"/>
+        <result property="finishTime" column="finish_time"/>
+        <result property="totalQuestions" column="total_questions"/>
+        <result property="correctAnswers" column="correct_answers"/>
+        <result property="wrongAnswers" column="wrong_answers"/>
+        <result property="score" column="score"/>
+        <association property="studyPlan" javaType="com.planai.entity.StudyPlan">
+            <id property="id" column="study_plan_id"/>
+            <result property="title" column="study_plan_title"/>
+            <result property="content" column="study_plan_content"/>
+            <result property="day" column="study_plan_day"/>
+            <result property="orderInDay" column="study_plan_order_in_day"/>
+            <result property="duration" column="study_plan_duration"/>
+            <result property="completed" column="study_plan_completed"/>
+            <result property="createTime" column="study_plan_create_time"/>
+            <result property="updateTime" column="study_plan_update_time"/>
+            <result property="completeTime" column="study_plan_complete_time"/>
+            <result property="focus" column="study_plan_focus"/>
+            <result property="priority" column="study_plan_priority"/>
+            <result property="totalDays" column="study_plan_total_days"/>
+        </association>
+    </resultMap>
+
+    <select id="findAll" resultMap="TestResultMap">
+        SELECT tr.id, tr.finish_time, tr.total_questions, tr.correct_answers, tr.wrong_answers, tr.score,
+               sp.id as study_plan_id, sp.title as study_plan_title, sp.content as study_plan_content,
+               sp.day as study_plan_day, sp.order_in_day as study_plan_order_in_day,
+               sp.duration as study_plan_duration, sp.completed as study_plan_completed,
+               sp.create_time as study_plan_create_time, sp.update_time as study_plan_update_time,
+               sp.complete_time as study_plan_complete_time, sp.focus as study_plan_focus,
+               sp.priority as study_plan_priority, sp.total_days as study_plan_total_days
+        FROM test_result tr
+        LEFT JOIN study_plan sp ON tr.study_plan_id = sp.id
+    </select>
+
+    <select id="findById" parameterType="Long" resultMap="TestResultMap">
+        SELECT tr.id, tr.finish_time, tr.total_questions, tr.correct_answers, tr.wrong_answers, tr.score,
+               sp.id as study_plan_id, sp.title as study_plan_title, sp.content as study_plan_content,
+               sp.day as study_plan_day, sp.order_in_day as study_plan_order_in_day,
+               sp.duration as study_plan_duration, sp.completed as study_plan_completed,
+               sp.create_time as study_plan_create_time, sp.update_time as study_plan_update_time,
+               sp.complete_time as study_plan_complete_time, sp.focus as study_plan_focus,
+               sp.priority as study_plan_priority, sp.total_days as study_plan_total_days
+        FROM test_result tr
+        LEFT JOIN study_plan sp ON tr.study_plan_id = sp.id
+        WHERE tr.id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.planai.entity.TestResult" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO test_result (finish_time, total_questions, correct_answers, wrong_answers, score, study_plan_id)
+        VALUES (#{finishTime}, #{totalQuestions}, #{correctAnswers}, #{wrongAnswers}, #{score}, #{studyPlan.id})
+    </insert>
+
+    <update id="update" parameterType="com.planai.entity.TestResult">
+        UPDATE test_result
+        SET finish_time = #{finishTime},
+            total_questions = #{totalQuestions},
+            correct_answers = #{correctAnswers},
+            wrong_answers = #{wrongAnswers},
+            score = #{score}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="Long">
+        DELETE FROM test_result
+        WHERE id = #{id}
+    </delete>
+
+    <select id="findByStudyPlanId" parameterType="Long" resultMap="TestResultMap">
+        SELECT tr.id, tr.finish_time, tr.total_questions, tr.correct_answers, tr.wrong_answers, tr.score,
+               sp.id as study_plan_id, sp.title as study_plan_title, sp.content as study_plan_content,
+               sp.day as study_plan_day, sp.order_in_day as study_plan_order_in_day,
+               sp.duration as study_plan_duration, sp.completed as study_plan_completed,
+               sp.create_time as study_plan_create_time, sp.update_time as study_plan_update_time,
+               sp.complete_time as study_plan_complete_time, sp.focus as study_plan_focus,
+               sp.priority as study_plan_priority, sp.total_days as study_plan_total_days
+        FROM test_result tr
+        LEFT JOIN study_plan sp ON tr.study_plan_id = sp.id
+        WHERE tr.study_plan_id = #{studyPlanId}
+    </select>
+</mapper>

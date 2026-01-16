@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.planai.mapper.MindMapMapper">
+    <resultMap id="MindMapMap" type="com.planai.entity.MindMap">
+        <id property="id" column="id"/>
+        <result property="title" column="title"/>
+        <result property="content" column="content"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <association property="studyPlan" javaType="com.planai.entity.StudyPlan">
+            <id property="id" column="study_plan_id"/>
+            <result property="title" column="study_plan_title"/>
+            <result property="content" column="study_plan_content"/>
+            <result property="day" column="study_plan_day"/>
+            <result property="orderInDay" column="study_plan_order_in_day"/>
+            <result property="duration" column="study_plan_duration"/>
+            <result property="completed" column="study_plan_completed"/>
+            <result property="createTime" column="study_plan_create_time"/>
+            <result property="updateTime" column="study_plan_update_time"/>
+            <result property="completeTime" column="study_plan_complete_time"/>
+            <result property="focus" column="study_plan_focus"/>
+            <result property="priority" column="study_plan_priority"/>
+            <result property="totalDays" column="study_plan_total_days"/>
+        </association>
+    </resultMap>
+
+    <select id="findAll" resultMap="MindMapMap">
+        SELECT m.id, m.title, m.content, m.create_time, m.update_time,
+               sp.id as study_plan_id, sp.title as study_plan_title, sp.content as study_plan_content,
+               sp.day as study_plan_day, sp.order_in_day as study_plan_order_in_day,
+               sp.duration as study_plan_duration, sp.completed as study_plan_completed,
+               sp.create_time as study_plan_create_time, sp.update_time as study_plan_update_time,
+               sp.complete_time as study_plan_complete_time, sp.focus as study_plan_focus,
+               sp.priority as study_plan_priority, sp.total_days as study_plan_total_days
+        FROM mind_map m
+        LEFT JOIN study_plan sp ON m.study_plan_id = sp.id
+    </select>
+
+    <select id="findById" parameterType="Long" resultMap="MindMapMap">
+        SELECT m.id, m.title, m.content, m.create_time, m.update_time,
+               sp.id as study_plan_id, sp.title as study_plan_title, sp.content as study_plan_content,
+               sp.day as study_plan_day, sp.order_in_day as study_plan_order_in_day,
+               sp.duration as study_plan_duration, sp.completed as study_plan_completed,
+               sp.create_time as study_plan_create_time, sp.update_time as study_plan_update_time,
+               sp.complete_time as study_plan_complete_time, sp.focus as study_plan_focus,
+               sp.priority as study_plan_priority, sp.total_days as study_plan_total_days
+        FROM mind_map m
+        LEFT JOIN study_plan sp ON m.study_plan_id = sp.id
+        WHERE m.id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.planai.entity.MindMap" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO mind_map (title, content, create_time, update_time, study_plan_id)
+        VALUES (#{title}, #{content}, #{createTime}, #{updateTime}, #{studyPlanId})
+    </insert>
+
+    <update id="update" parameterType="com.planai.entity.MindMap">
+        UPDATE mind_map
+        SET title = #{title},
+            content = #{content},
+            update_time = #{updateTime}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="Long">
+        DELETE FROM mind_map
+        WHERE id = #{id}
+    </delete>
+
+    <select id="findByStudyPlanId" parameterType="Long" resultMap="MindMapMap">
+        SELECT m.id, m.title, m.content, m.create_time, m.update_time,
+               sp.id as study_plan_id, sp.title as study_plan_title, sp.content as study_plan_content,
+               sp.day as study_plan_day, sp.order_in_day as study_plan_order_in_day,
+               sp.duration as study_plan_duration, sp.completed as study_plan_completed,
+               sp.create_time as study_plan_create_time, sp.update_time as study_plan_update_time,
+               sp.complete_time as study_plan_complete_time, sp.focus as study_plan_focus,
+               sp.priority as study_plan_priority, sp.total_days as study_plan_total_days
+        FROM mind_map m
+        LEFT JOIN study_plan sp ON m.study_plan_id = sp.id
+        WHERE m.study_plan_id = #{studyPlanId}
+    </select>
+    <select id="getMindMapByStudyPlanId" resultType="com.planai.entity.MindMap">
+        SELECT * FROM `mind_map` WHERE study_plan_id = #{id}
+    </select>
+</mapper>

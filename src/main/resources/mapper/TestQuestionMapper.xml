@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.planai.mapper.TestQuestionMapper">
+    <resultMap id="TestQuestionMap" type="com.planai.entity.TestQuestion">
+        <id property="id" column="id"/>
+        <result property="content" column="content"/>
+        <result property="options" column="options"/>
+        <result property="answer" column="answer"/>
+        <result property="explanation" column="explanation"/>
+        <result property="type" column="type"/>
+        <result property="createTime" column="create_time"/>
+        <association property="studyPlan" javaType="com.planai.entity.StudyPlan">
+            <id property="id" column="study_plan_id"/>
+            <result property="title" column="study_plan_title"/>
+            <result property="content" column="study_plan_content"/>
+            <result property="day" column="study_plan_day"/>
+            <result property="orderInDay" column="study_plan_order_in_day"/>
+            <result property="duration" column="study_plan_duration"/>
+            <result property="completed" column="study_plan_completed"/>
+            <result property="createTime" column="study_plan_create_time"/>
+            <result property="updateTime" column="study_plan_update_time"/>
+            <result property="completeTime" column="study_plan_complete_time"/>
+            <result property="focus" column="study_plan_focus"/>
+            <result property="priority" column="study_plan_priority"/>
+            <result property="totalDays" column="study_plan_total_days"/>
+        </association>
+        <association property="testAnswerRecord" javaType="com.planai.entity.TestAnswerRecord">
+            <id property="id" column="tar_id"/> <!-- 建议加别名避免冲突 -->
+            <result property="userAnswer" column="user_answer"/>
+            <result property="isCorrect" column="is_correct"/> <!-- 映射到 correct -->
+            <result property="answerTime" column="answer_time"/>
+        </association>
+    </resultMap>
+
+    <resultMap id="TestQuestionVoMap" type="com.planai.entity.TestQuestionVo">
+        <id property="id" column="id"/>
+        <result property="questionText" column="question_text"/>
+        <result property="type" column="type"/>
+    </resultMap>
+
+    <select id="findAll" resultMap="TestQuestionMap">
+        SELECT tq.id, tq.content, tq.options, tq.answer, tq.explanation, tq.type, tq.create_time,
+               sp.id as study_plan_id, sp.title as study_plan_title, sp.content as study_plan_content,
+               sp.day as study_plan_day, sp.order_in_day as study_plan_order_in_day,
+               sp.duration as study_plan_duration, sp.completed as study_plan_completed,
+               sp.create_time as study_plan_create_time, sp.update_time as study_plan_update_time,
+               sp.complete_time as study_plan_complete_time, sp.focus as study_plan_focus,
+               sp.priority as study_plan_priority, sp.total_days as study_plan_total_days,
+               tar.user_answer, tar.is_correct, tar.answer_time
+        FROM test_question tq
+        LEFT JOIN study_plan sp ON tq.study_plan_id = sp.id
+        LEFT JOIN test_answer_record tar ON tq.id = tar.question_id
+    </select>
+
+    <select id="findById" parameterType="Long" resultMap="TestQuestionMap">
+        SELECT tq.id, tq.content, tq.options, tq.answer, tq.explanation, tq.type, tq.create_time,
+               sp.id as study_plan_id, sp.title as study_plan_title, sp.content as study_plan_content,
+               sp.day as study_plan_day, sp.order_in_day as study_plan_order_in_day,
+               sp.duration as study_plan_duration, sp.completed as study_plan_completed,
+               sp.create_time as study_plan_create_time, sp.update_time as study_plan_update_time,
+               sp.complete_time as study_plan_complete_time, sp.focus as study_plan_focus,
+               sp.priority as study_plan_priority, sp.total_days as study_plan_total_days
+        FROM test_question tq
+        LEFT JOIN study_plan sp ON tq.study_plan_id = sp.id
+        WHERE tq.id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.planai.entity.TestQuestion" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO test_question (content, options, answer, explanation, type, create_time, study_plan_id)
+        VALUES (#{content}, #{options}, #{answer}, #{explanation}, #{type}, #{createTime}, #{studyPlan.id})
+    </insert>
+
+    <update id="update" parameterType="com.planai.entity.TestQuestion">
+        UPDATE test_question
+        SET content = #{content},
+            options = #{options},
+            answer = #{answer},
+            explanation = #{explanation},
+            type = #{type}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="Long">
+        DELETE FROM test_question
+        WHERE id = #{id}
+    </delete>
+
+
+
+    <select id="findVoByStudyPlanId" parameterType="Long" resultMap="TestQuestionVoMap">
+        SELECT tq.id, tq.content as question_text, tq.type
+        FROM test_question tq
+        WHERE tq.study_plan_id = #{studyPlanId}
+    </select>
+
+    <select id="findByType" parameterType="String" resultMap="TestQuestionMap">
+        SELECT tq.id, tq.content, tq.options, tq.answer, tq.explanation, tq.type, tq.create_time,
+               sp.id as study_plan_id, sp.title as study_plan_title, sp.content as study_plan_content,
+               sp.day as study_plan_day, sp.order_in_day as study_plan_order_in_day,
+               sp.duration as study_plan_duration, sp.completed as study_plan_completed,
+               sp.create_time as study_plan_create_time, sp.update_time as study_plan_update_time,
+               sp.complete_time as study_plan_complete_time, sp.focus as study_plan_focus,
+               sp.priority as study_plan_priority, sp.total_days as study_plan_total_days
+        FROM test_question tq
+        LEFT JOIN study_plan sp ON tq.study_plan_id = sp.id
+        WHERE tq.type = #{type}
+    </select>
+
+    <select id="findByStudyPlanIdAndType" resultMap="TestQuestionMap">
+        SELECT tq.id, tq.content, tq.options, tq.answer, tq.explanation, tq.type, tq.create_time,
+               sp.id as study_plan_id, sp.title as study_plan_title, sp.content as study_plan_content,
+               sp.day as study_plan_day, sp.order_in_day as study_plan_order_in_day,
+               sp.duration as study_plan_duration, sp.completed as study_plan_completed,
+               sp.create_time as study_plan_create_time, sp.update_time as study_plan_update_time,
+               sp.complete_time as study_plan_complete_time, sp.focus as study_plan_focus,
+               sp.priority as study_plan_priority, sp.total_days as study_plan_total_days
+        FROM test_question tq
+        LEFT JOIN study_plan sp ON tq.study_plan_id = sp.id
+        WHERE tq.study_plan_id = #{studyPlanId} AND tq.type = #{type}
+    </select>
+    <select id="findByStudyPlanId" resultType="com.planai.entity.TestQuestionVo">
+        SELECT
+            tq.id,
+            tq.content,
+            tq.OPTIONS,
+            tq.answer,
+            tq.explanation,
+            tq.type,
+            tq.create_time,
+            sp.id AS study_plan_id,
+            sp.title AS study_plan_title,
+            sp.content AS study_plan_content,
+            sp.DAY AS study_plan_day,
+            sp.order_in_day AS study_plan_order_in_day,
+            sp.duration AS study_plan_duration,
+            sp.completed AS study_plan_completed,
+            sp.create_time AS study_plan_create_time,
+            sp.update_time AS study_plan_update_time,
+            sp.complete_time AS study_plan_complete_time,
+            sp.focus AS study_plan_focus,
+            sp.priority AS study_plan_priority,
+            sp.total_days AS study_plan_total_days,
+            tar.user_answer,
+            tar.is_correct,
+            -- 使用 IF 函数判断是否答题 (MySQL)
+            IF(tar.user_answer IS NOT NULL, 1, 0) AS is_answered
+        FROM
+            test_question tq
+                LEFT JOIN study_plan sp ON tq.study_plan_id = sp.id
+                LEFT JOIN test_answer_record tar ON tq.id = tar.question_id
+
+        WHERE tq.study_plan_id = #{studyPlanId}
+    </select>
+</mapper>

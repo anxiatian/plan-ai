@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.planai.mapper.StudyPlanMapper">
+    <resultMap id="StudyPlanMap" type="com.planai.entity.StudyPlan">
+        <id property="id" column="id"/>
+        <result property="title" column="title"/>
+        <result property="content" column="content"/>
+        <result property="day" column="day"/>
+        <result property="orderInDay" column="order_in_day"/>
+        <result property="duration" column="duration"/>
+        <result property="completed" column="completed"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="completeTime" column="complete_time"/>
+        <result property="focus" column="focus"/>
+        <result property="priority" column="priority"/>
+        <result property="totalDays" column="total_days"/>
+        <association property="category" javaType="com.planai.entity.StudyPlanCategory">
+            <id property="id" column="category_id"/>
+            <result property="name" column="category_name"/>
+            <result property="description" column="category_description"/>
+            <result property="createTime" column="category_create_time"/>
+            <result property="updateTime" column="category_update_time"/>
+        </association>
+    </resultMap>
+
+    <select id="findAll" resultMap="StudyPlanMap">
+        SELECT sp.id, sp.title, sp.content, sp.day, sp.order_in_day, sp.duration, 
+               sp.completed, sp.create_time, sp.update_time, sp.complete_time,
+               sp.focus, sp.priority, sp.total_days,
+               sp.category_id,
+               spc.name as category_name, 
+               spc.description as category_description,
+               spc.create_time as category_create_time,
+               spc.update_time as category_update_time
+        FROM study_plan sp
+        LEFT JOIN study_plan_category spc ON sp.category_id = spc.id
+    </select>
+
+    <select id="findById" parameterType="Long" resultMap="StudyPlanMap">
+        SELECT sp.id, sp.title, sp.content, sp.day, sp.order_in_day, sp.duration, 
+               sp.completed, sp.create_time, sp.update_time, sp.complete_time,
+               sp.focus, sp.priority, sp.total_days,
+               sp.category_id,
+               spc.name as category_name, 
+               spc.description as category_description,
+               spc.create_time as category_create_time,
+               spc.update_time as category_update_time
+        FROM study_plan sp
+        LEFT JOIN study_plan_category spc ON sp.category_id = spc.id
+        WHERE sp.id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.planai.entity.StudyPlan" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO study_plan (title, content, day, order_in_day, duration, completed, 
+                               create_time, update_time, complete_time, focus, priority, total_days, category_id)
+        VALUES (#{title}, #{content}, #{day}, #{orderInDay}, #{duration}, #{completed}, 
+                #{createTime}, #{updateTime}, #{completeTime}, #{focus}, #{priority}, #{totalDays}, #{category.id})
+    </insert>
+
+    <update id="update" parameterType="com.planai.entity.StudyPlan">
+        UPDATE study_plan
+        SET title = #{title},
+            content = #{content},
+            day = #{day},
+            order_in_day = #{orderInDay},
+            duration = #{duration},
+            completed = #{completed},
+            update_time = #{updateTime},
+            complete_time = #{completeTime},
+            focus = #{focus},
+            priority = #{priority},
+            total_days = #{totalDays},
+            category_id = #{category.id}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="Long">
+        DELETE FROM study_plan
+        WHERE id = #{id}
+    </delete>
+
+    <select id="findByCategoryId" parameterType="Long" resultMap="StudyPlanMap">
+        SELECT sp.id, sp.title, sp.content, sp.day, sp.order_in_day, sp.duration, 
+               sp.completed, sp.create_time, sp.update_time, sp.complete_time,
+               sp.focus, sp.priority, sp.total_days,
+               sp.category_id,
+               spc.name as category_name, 
+               spc.description as category_description,
+               spc.create_time as category_create_time,
+               spc.update_time as category_update_time
+        FROM study_plan sp
+        LEFT JOIN study_plan_category spc ON sp.category_id = spc.id
+        WHERE sp.category_id = #{categoryId}
+    </select>
+
+    <select id="findByCompleted" parameterType="boolean" resultMap="StudyPlanMap">
+        SELECT sp.id, sp.title, sp.content, sp.day, sp.order_in_day, sp.duration, 
+               sp.completed, sp.create_time, sp.update_time, sp.complete_time,
+               sp.focus, sp.priority, sp.total_days,
+               sp.category_id,
+               spc.name as category_name, 
+               spc.description as category_description,
+               spc.create_time as category_create_time,
+               spc.update_time as category_update_time
+        FROM study_plan sp
+        LEFT JOIN study_plan_category spc ON sp.category_id = spc.id
+        WHERE sp.completed = #{completed}
+    </select>
+
+    <select id="findByCategoryAndCompleted" resultMap="StudyPlanMap">
+        SELECT sp.id, sp.title, sp.content, sp.day, sp.order_in_day, sp.duration, 
+               sp.completed, sp.create_time, sp.update_time, sp.complete_time,
+               sp.focus, sp.priority, sp.total_days,
+               sp.category_id,
+               spc.name as category_name, 
+               spc.description as category_description,
+               spc.create_time as category_create_time,
+               spc.update_time as category_update_time
+        FROM study_plan sp
+        LEFT JOIN study_plan_category spc ON sp.category_id = spc.id
+        WHERE sp.category_id = #{categoryId} AND sp.completed = #{completed}
+    </select>
+</mapper>

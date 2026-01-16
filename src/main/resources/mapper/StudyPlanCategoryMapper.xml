@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.planai.mapper.StudyPlanCategoryMapper">
+    <resultMap id="StudyPlanCategoryMap" type="com.planai.entity.StudyPlanCategory">
+        <id property="id" column="id"/>
+        <result property="name" column="name"/>
+        <result property="description" column="description"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <select id="findAll" resultMap="StudyPlanCategoryMap">
+        SELECT id, name, description, create_time, update_time
+        FROM study_plan_category
+    </select>
+
+    <select id="findById" parameterType="Long" resultMap="StudyPlanCategoryMap">
+        SELECT id, name, description, create_time, update_time
+        FROM study_plan_category
+        WHERE id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.planai.entity.StudyPlanCategory" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO study_plan_category (name, description, create_time, update_time)
+        VALUES (#{name}, #{description}, #{createTime}, #{updateTime})
+    </insert>
+
+    <update id="update" parameterType="com.planai.entity.StudyPlanCategory">
+        UPDATE study_plan_category
+        SET name = #{name},
+            description = #{description},
+            update_time = #{updateTime}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById" parameterType="Long">
+        DELETE FROM study_plan_category
+        WHERE id = #{id}
+    </delete>
+</mapper>
